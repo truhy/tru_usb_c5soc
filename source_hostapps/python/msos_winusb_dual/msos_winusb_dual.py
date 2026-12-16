@@ -148,8 +148,8 @@ def main():
         print('IN  EP{0} transfer len: {1} bytes'.format(IE_CHOICE2, rd_len2))
         print('Number of runs: {0}'.format(num_runs))
 
-        # Build command message to send
-        cmd = bytes([cmd_code]) + rd_len1.to_bytes(4, "little") + bytearray(wr_len1 - 5)
+        # Build data to send
+        txdata1 = bytes([cmd_code]) + rd_len1.to_bytes(4, "little") + bytearray(wr_len1 - 5)
 
         # Run first test
         print('\nTransfer rate test1:')
@@ -162,14 +162,13 @@ def main():
         max_out1 = 0
         for i in range(num_runs):
             # Write to device
-            time_begin = time.perf_counter()
-            dev.write(OE_CHOICE1_CODE, cmd, TIMEOUT)
-            if wr_len1 < DEV_EXPECTED_RD_LEN: dev.write(OE_CHOICE1_CODE, None, TIMEOUT)  # Write ZLP to end the transfer early
-            #if wr_len1 % oe1.wMaxPacketSize == 0: dev.write(OE_CHOICE1_CODE, None, TIMEOUT)  # Write ZLP to end the transfer early
-            time_end = time.perf_counter()
-            elapsed = time_end - time_begin
-            if elapsed > 0:
-                rate_out1 = wr_len1 / elapsed
+            time_begin1 = time.perf_counter()
+            dev.write(OE_CHOICE1_CODE, txdata1, TIMEOUT)
+            if wr_len1 % oe1.wMaxPacketSize == 0 and wr_len1 != DEV_EXPECTED_RD_LEN: dev.write(OE_CHOICE1_CODE, None, TIMEOUT)  # Write ZLP to end the transfer
+            time_end1 = time.perf_counter()
+            elapsed1 = time_end1 - time_begin1
+            if elapsed1 > 0:
+                rate_out1 = wr_len1 / elapsed1
             else:
                 rate_out1 = 0
             avg_out1 = (i * avg_out1 + rate_out1) / (i + 1)
@@ -177,12 +176,12 @@ def main():
             if rate_out1 > max_out1: max_out1 = rate_out1
             
             # Read from device
-            time_begin = time.perf_counter()
-            rxdata = dev.read(IE_CHOICE1_CODE, rd_len1, TIMEOUT)
-            time_end = time.perf_counter()
-            elapsed = time_end - time_begin
-            if elapsed > 0:
-                rate_in1 = rd_len1 / elapsed
+            time_begin1 = time.perf_counter()
+            rxdata1 = dev.read(IE_CHOICE1_CODE, rd_len1, TIMEOUT)
+            time_end1 = time.perf_counter()
+            elapsed1 = time_end1 - time_begin1
+            if elapsed1 > 0:
+                rate_in1 = rd_len1 / elapsed1
             else:
                 rate_in1 = 0
             avg_in1 = (i * avg_in1 + rate_in1) / (i + 1)
@@ -190,12 +189,12 @@ def main():
             if rate_in1 > max_in1: max_in1 = rate_in1
             
             if cmd_code == CMD_VERIFY_TEST:
-                verify(rxdata, len(rxdata), i)
+                verify(rxdata1, len(rxdata1), i)
             else:
                 print('Run {0:3d}: {1} {2}'.format(i, format_bytes(rate_out1), format_bytes(rate_in1)))
 
-        # Build command message to send
-        cmd = bytes([CMD_RATE_TEST]) + rd_len2.to_bytes(4, "little") + bytearray(wr_len2 - 5)
+        # Build data to send
+        txdata2 = bytes([CMD_RATE_TEST]) + rd_len2.to_bytes(4, "little") + bytearray(wr_len2 - 5)
 
         # Run second test
         print('\nTransfer rate test2:')
@@ -208,14 +207,13 @@ def main():
         max_out2 = 0
         for i in range(num_runs):
             # Write to device
-            time_begin = time.perf_counter()
-            dev.write(OE_CHOICE2_CODE, cmd, TIMEOUT)  # Write to host
-            if wr_len2 < DEV_EXPECTED_RD_LEN: dev.write(OE_CHOICE2_CODE, None, TIMEOUT)  # Write ZLP to end the transfer early
-            #if wr_len2 % oe2.wMaxPacketSize == 0: dev.write(OE_CHOICE2_CODE, None, TIMEOUT)  # Write ZLP to end the transfer early
-            time_end = time.perf_counter()
-            elapsed = time_end - time_begin
-            if elapsed > 0:
-                rate_out2 = wr_len2 / elapsed
+            time_begin2 = time.perf_counter()
+            dev.write(OE_CHOICE2_CODE, txdata2, TIMEOUT)  # Write to host
+            if wr_len2 % oe2.wMaxPacketSize == 0 and wr_len2 != DEV_EXPECTED_RD_LEN: dev.write(OE_CHOICE2_CODE, None, TIMEOUT)  # Write ZLP to end the transfer
+            time_end2 = time.perf_counter()
+            elapsed2 = time_end2 - time_begin2
+            if elapsed2 > 0:
+                rate_out2 = wr_len2 / elapsed2
             else:
                 rate_out2 = 0
             avg_out2 = (i * avg_out2 + rate_out2) / (i + 1)
@@ -223,12 +221,12 @@ def main():
             if rate_out2 > max_out2: max_out2 = rate_out2
             
             # Read from device
-            time_begin = time.perf_counter()
+            time_begin2 = time.perf_counter()
             rxdata2 = dev.read(IE_CHOICE2_CODE, rd_len2, TIMEOUT)  # Read from host
-            time_end = time.perf_counter()
-            elapsed = time_end - time_begin
-            if elapsed > 0:
-                rate_in2 = rd_len2 / elapsed
+            time_end2 = time.perf_counter()
+            elapsed2 = time_end2 - time_begin2
+            if elapsed2 > 0:
+                rate_in2 = rd_len2 / elapsed2
             else:
                 rate_in2 = 0
             avg_in2 = (i * avg_in2 + rate_in2) / (i + 1)

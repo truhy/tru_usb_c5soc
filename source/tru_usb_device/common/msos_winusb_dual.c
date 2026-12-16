@@ -261,7 +261,7 @@ void p1_cb_rxd_compl(tru_usb_msos_t *msos, tru_usb_pc_epo_t *ep){
 				tru_usb_pc_transmit(msos->pc, p1_txd_ep->num, req1.write_len, req1.write_len);
 				break;
 			case MSOS_WINUSB_DUAL_REQ_VERIFY_TEST:
-				p1_inc_sample_data();
+				//p1_inc_sample_data();
 				tru_usb_pc_transmit(msos->pc, p1_txd_ep->num, req1.write_len, req1.write_len);
 				break;
 		}

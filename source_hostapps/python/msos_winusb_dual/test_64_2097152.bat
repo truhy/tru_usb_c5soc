@@ -1,6 +1,6 @@
 @ECHO OFF
 
-SET cmd=python msos_winusb_dual.py rate 64 2097152 64 2097152 16
+SET cmd=py msos_winusb_dual.py rate 64 2097152 64 2097152 16
 ECHO %cmd%
 %cmd%
 IF %errorlevel% NEQ 0 GOTO :err_handler

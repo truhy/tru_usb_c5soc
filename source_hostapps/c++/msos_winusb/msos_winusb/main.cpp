@@ -143,8 +143,8 @@ static std::string format_rate(double rate){
 	}
 }
 
-static void bulk_xfer_rate_test(libusb_context *ctx, libusb_device_handle *handle, uint32_t write_len, uint32_t read_len){
-	uint32_t buf_len = (write_len > read_len) ? write_len : read_len;
+static void bulk_xfer_rate_test(libusb_context *ctx, libusb_device_handle *handle, my_params *params){
+	uint32_t buf_len = (params->wlen > params->rlen) ? params->wlen : params->rlen;
 	tru_buffer data(buf_len);  // Allocate buffer
 	int xferred;
 	int total_xferred;
@@ -164,9 +164,9 @@ static void bulk_xfer_rate_test(libusb_context *ctx, libusb_device_handle *handl
 	uint8_t test_count = 0;
 
 	std::cout << std::endl << "Test settings:" << std::endl;
-	std::cout << std::format("OUT EP{0} transfer len: {1} bytes", OE_CHOICE, params.wlen) << std::endl;
-	std::cout << std::format("IN  EP{0} transfer len: {1} bytes", IE_CHOICE, params.rlen) << std::endl;
-	std::cout << std::format("Number of runs: {0}", params.num_runs) << std::endl << std::endl;
+	std::cout << std::format("OUT EP{0} transfer len: {1} bytes", OE_CHOICE, params->wlen) << std::endl;
+	std::cout << std::format("IN  EP{0} transfer len: {1} bytes", IE_CHOICE, params->rlen) << std::endl;
+	std::cout << std::format("Number of runs: {0}", params->num_runs) << std::endl << std::endl;
 
 	/*
 	// Test selecting interface
@@ -176,8 +176,8 @@ static void bulk_xfer_rate_test(libusb_context *ctx, libusb_device_handle *handl
 
 	std::cout << "Transfer rate test:" << std::endl;
 	std::cout << std::format("Endpoints: Write = OUT EP{0} Read = IN EP{1}", OE_CHOICE, IE_CHOICE) << std::endl;
-	for(uint32_t i = 0; i < params.num_runs; i++){
-		if(params.cmd == MSOS1_CMD_VERIFY_TEST){
+	for(uint32_t i = 0; i < params->num_runs; i++){
+		if(params->cmd == MSOS1_CMD_VERIFY_TEST){
 			mismatch_count = 0;
 			test_count = 0;
 		}
@@ -186,8 +186,8 @@ static void bulk_xfer_rate_test(libusb_context *ctx, libusb_device_handle *handl
 		// Setup command
 		// =============
 
-		data.buf_ptr()[0] = params.cmd;  // Command code
-		le_u32_to_buf(data.buf_ptr() + 1, read_len);  // Data read length
+		data.buf_ptr()[0] = params->cmd;  // Command code
+		le_u32_to_buf(data.buf_ptr() + 1, params->rlen);  // Data read length
 
 		// =======================
 		// Write command to device
@@ -196,14 +196,14 @@ static void bulk_xfer_rate_test(libusb_context *ctx, libusb_device_handle *handl
 		total_xferred = 0;
 
 		timer.set_begin_point();
-		rc = libusb_bulk_transfer(handle, OE_CHOICE | LIBUSB_ENDPOINT_OUT, data.buf_ptr(), write_len, &xferred, params.timeout_ms);
+		rc = libusb_bulk_transfer(handle, OE_CHOICE | LIBUSB_ENDPOINT_OUT, data.buf_ptr(), params->wlen, &xferred, params->timeout_ms);
 		if(rc < 0) throw tru_exception(__func__, TRU_EXCEPT_SRC_RTL, rc, "libusb_bulk_transfer() write failed", libusb_strerror(rc));
 		total_xferred += xferred;
 
-		// Determine if we need to end the write transfer early
-		// If transferring less than device expected read len we need to send a ZLP
-		if(write_len < DEV_EXPECTED_RX_LEN){
-			rc = libusb_bulk_transfer(handle, OE_CHOICE | LIBUSB_ENDPOINT_OUT, nullptr, 0, &xferred, params.timeout_ms);
+		// Determine if we need to end the write transfer with a ZLP
+		// If transferring a multiple of MPS and less than device expected read len we need to send a ZLP
+		if(params->wlen % params->oep_desc->wMaxPacketSize == 0 && params->wlen != DEV_EXPECTED_RX_LEN){
+			rc = libusb_bulk_transfer(handle, OE_CHOICE | LIBUSB_ENDPOINT_OUT, nullptr, 0, &xferred, params->timeout_ms);
 			if(rc < 0) throw tru_exception(__func__, TRU_EXCEPT_SRC_RTL, rc, "libusb_bulk_transfer() write failed", libusb_strerror(rc));
 		}
 
@@ -218,15 +218,15 @@ static void bulk_xfer_rate_test(libusb_context *ctx, libusb_device_handle *handl
 		// =====================
 
 		total_xferred = 0;
-		remain = read_len;
+		remain = params->rlen;
 
 		timer.set_begin_point();
 		while(remain){
 			read_len_max = (remain > buf_len) ? buf_len : remain;
-			rc = libusb_bulk_transfer(handle, IE_CHOICE | LIBUSB_ENDPOINT_IN, data.buf_ptr(), read_len_max, &xferred, params.timeout_ms);
+			rc = libusb_bulk_transfer(handle, IE_CHOICE | LIBUSB_ENDPOINT_IN, data.buf_ptr(), read_len_max, &xferred, params->timeout_ms);
 			if(rc < 0) throw tru_exception(__func__, TRU_EXCEPT_SRC_RTL, rc, "libusb_bulk_transfer() read failed", libusb_strerror(rc));
 
-			if(params.cmd == MSOS1_CMD_VERIFY_TEST){
+			if(params->cmd == MSOS1_CMD_VERIFY_TEST){
 				for(int i = 0; i < xferred; i++){
 					if(data.buf_ptr()[i] != test_count) mismatch_count++;
 					test_count++;
@@ -242,7 +242,7 @@ static void bulk_xfer_rate_test(libusb_context *ctx, libusb_device_handle *handl
 		if(i == 0 || rate_read < min_read) min_read = rate_read;
 		if(rate_read > max_read) max_read = rate_read;
 
-		if(params.cmd == MSOS1_CMD_VERIFY_TEST){
+		if(params->cmd == MSOS1_CMD_VERIFY_TEST){
 			if(mismatch_count){
 				std::cout << std::format("Run {0:3d}: {1} {2}", i, format_rate(rate_write), format_rate(rate_read)) << " Verify failed. " << mismatch_count << " errors" << std::endl;
 			}else{
@@ -290,7 +290,7 @@ static void test(libusb_context *ctx, libusb_device_handle *handle){
 	rc = libusb_claim_interface(handle, INTERFACE_CHOICE);
 	if(rc < 0) throw tru_exception(__func__, TRU_EXCEPT_SRC_RTL, rc, "libusb_claim_interface() failed", libusb_strerror(rc));
 
-	bulk_xfer_rate_test(ctx, handle, params.wlen, params.rlen);
+	bulk_xfer_rate_test(ctx, handle, &params);
 }
 
 static void clean_up(libusb_context *ctx, libusb_device_handle *handle){

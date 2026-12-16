@@ -126,33 +126,32 @@ def main():
         print('IN  EP{0} transfer len: {1} bytes'.format(IE_CHOICE1, rd_len))
         print('Number of runs: {0}'.format(num_runs))
 
-        # Build command message to send
-        cmd = bytes([cmd_code]) + rd_len.to_bytes(4, "little") + bytearray(wr_len - 5)
+        # Build data to send
+        txdata = bytes([cmd_code]) + rd_len.to_bytes(4, "little") + bytearray(wr_len - 5)
 
         # Run test
         print('\nTransfer rate test:')
         print('Endpoints: Write = OUT EP{0} Read = IN EP{1}'.format(OE_CHOICE1, IE_CHOICE1))
-        avg_in1 = 0
-        min_in1 = 0
-        max_in1 = 0
-        avg_out1 = 0
-        min_out1 = 0
-        max_out1 = 0
+        avg_in = 0
+        min_in = 0
+        max_in = 0
+        avg_out = 0
+        min_out = 0
+        max_out = 0
         for i in range(num_runs):
             # Write to device
             time_begin = time.perf_counter()
-            dev.write(OE_CHOICE1_CODE, cmd, TIMEOUT)
-            #if wr_len < DEV_EXPECTED_RD_LEN: dev.write(OE_CHOICE1_CODE, None, TIMEOUT)  # Write ZLP to end the transfer early
-            if wr_len % oe.wMaxPacketSize == 0: dev.write(OE_CHOICE1_CODE, None, TIMEOUT)  # Write ZLP to end the transfer early
+            dev.write(OE_CHOICE1_CODE, txdata, TIMEOUT)
+            if wr_len % oe.wMaxPacketSize == 0 and wr_len != DEV_EXPECTED_RD_LEN: dev.write(OE_CHOICE1_CODE, None, TIMEOUT)  # Write ZLP to end the transfer
             time_end = time.perf_counter()
             elapsed = time_end - time_begin
             if elapsed > 0:
-                rate_out1 = wr_len / elapsed
+                rate_out = wr_len / elapsed
             else:
-                rate_out1 = 0
-            avg_out1 = (i * avg_out1 + rate_out1) / (i + 1)
-            if i == 0 or rate_out1 < min_out1: min_out1 = rate_out1
-            if rate_out1 > max_out1: max_out1 = rate_out1
+                rate_out = 0
+            avg_out = (i * avg_out + rate_out) / (i + 1)
+            if i == 0 or rate_out < min_out: min_out = rate_out
+            if rate_out > max_out: max_out = rate_out
             
             # Read from device
             time_begin = time.perf_counter()
@@ -160,21 +159,21 @@ def main():
             time_end = time.perf_counter()
             elapsed = time_end - time_begin
             if elapsed > 0:
-                rate_in1 = rd_len / elapsed
+                rate_in = rd_len / elapsed
             else:
-                rate_in1 = 0
-            avg_in1 = (i * avg_in1 + rate_in1) / (i + 1)
-            if i == 0 or rate_in1 < min_in1: min_in1 = rate_in1
-            if rate_in1 > max_in1: max_in1 = rate_in1
+                rate_in = 0
+            avg_in = (i * avg_in + rate_in) / (i + 1)
+            if i == 0 or rate_in < min_in: min_in = rate_in
+            if rate_in > max_in: max_in = rate_in
             
             if cmd_code == CMD_VERIFY_TEST:
                 verify(rxdata, len(rxdata), i)
             else:
-                print('Run {0:3d}: {1} {2}'.format(i, format_bytes(rate_out1), format_bytes(rate_in1)))
+                print('Run {0:3d}: {1} {2}'.format(i, format_bytes(rate_out), format_bytes(rate_in)))
 
         print('\nSummary:')
-        print('Write avg: {0} (min: {1}, max: {2})'.format(format_bytes(avg_out1), format_bytes(min_out1), format_bytes(max_out1)))
-        print('Read  avg: {0} (min: {1}, max: {2})'.format(format_bytes(avg_in1), format_bytes(min_in1), format_bytes(max_in1)))
+        print('Write avg: {0} (min: {1}, max: {2})'.format(format_bytes(avg_out), format_bytes(min_out), format_bytes(max_out)))
+        print('Read  avg: {0} (min: {1}, max: {2})'.format(format_bytes(avg_in), format_bytes(min_in), format_bytes(max_in)))
     except Exception:
         traceback.print_exc()
         return 1

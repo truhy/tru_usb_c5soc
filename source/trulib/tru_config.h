@@ -141,18 +141,7 @@ extern "C" {
 	#endif
 #endif
 
-#ifndef TRU_CFG_COMPILER_C906THEAD
-	#if defined(TRU_UCFG_COMPILER_C906THEAD)
-		#define TRU_CFG_COMPILER_C906THEAD TRU_UCFG_COMPILER_C906THEAD
-	#endif
-#endif
-
-#ifndef TRU_CFG_COMPILER_C906CSR
-	#if defined(TRU_UCFG_COMPILER_C906CSR)
-		#define TRU_CFG_COMPILER_C906CSR TRU_UCFG_COMPILER_C906CSR
-	#endif
-#endif
-
+// Use exception vector table instead of vector address
 #if !defined(TRU_CFG_VECT_DIRECT) && defined(TRU_UCFG_VECT_DIRECT)
 	#define TRU_CFG_VECT_DIRECT TRU_UCFG_VECT_DIRECT
 #else

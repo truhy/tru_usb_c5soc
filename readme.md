@@ -44,3 +44,7 @@ To build these under Windows you will need to use WSL2 or Linux under a VM.  See
 
 You can find the guide on my website:
 [https://truhy.co.uk](https://truhy.co.uk)
+
+## License
+
+Mostly at root level contains my original code and is licensed under the terms of the MIT license, but this project makes use of Third-party components (e.g. CMSIS, FreeRTOS, etc) which I try to keep within their own folder, in order that their licensing remain intact and separate from my code.

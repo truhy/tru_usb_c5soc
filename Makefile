@@ -1,5 +1,5 @@
 # This is free script released into the public domain.
-# GNU make file v20251212 created by Truong Hy.
+# GNU make file v20261216 created by Truong Hy.
 #
 # Builds bare-metal source for the Intel Cyclone V SoC FPGA.
 # Depending on the options it will output the following application files:
@@ -406,7 +406,7 @@ endif
 # Miscellaneous support tools
 # ===========================
 
-CROSS_COMPILE := arm-none-eabi-
+CROSS_COMPILE ?= arm-none-eabi-
 CC := $(CROSS_COMPILE)gcc
 LD := $(CROSS_COMPILE)g++
 NM := $(CROSS_COMPILE)nm

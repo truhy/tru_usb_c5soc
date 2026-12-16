@@ -21,7 +21,7 @@
 	OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 	SOFTWARE.
 
-	Version: 20251212
+	Version: 20260924
 	Target : ARM Cortex-A9 on the DE10-Nano Kit development board (Altera
 	         Cyclone V SoC FPGA)
 	Type   : Stand-alone C application
@@ -56,14 +56,14 @@
 #include "tru_config.h"
 
 // USB example demo includes.  Uncomment only one header at a time
-#include "c5soc/usb_examples/device/hid_gamepad1_c5soc.h"
-//#include "c5soc/usb_examples/device/hid_custom_c5soc.h"
-//#include "c5soc/usb_examples/device/hid_custom_ctl_c5soc.h"
-//#include "c5soc/usb_examples/device/cdcacm_c5soc.h"
-//#include "c5soc/usb_examples/device/cdcacm_rr_c5soc.h"
-//#include "c5soc/usb_examples/device/cdcacm_rr_multi_c5soc.h"
-//#include "c5soc/usb_examples/device/msos_winusb_c5soc.h"
-//#include "c5soc/usb_examples/device/msos_winusb_dual_c5soc.h"
+#include "tru_usb_device/c5soc/hid_gamepad1_c5soc.h"
+//#include "tru_usb_device/c5soc/hid_custom_c5soc.h"
+//#include "tru_usb_device/c5soc/hid_custom_ctl_c5soc.h"
+//#include "tru_usb_device/c5soc/cdcacm_c5soc.h"
+//#include "tru_usb_device/c5soc/cdcacm_rr_c5soc.h"
+//#include "tru_usb_device/c5soc/cdcacm_rr_multi_c5soc.h"
+//#include "tru_usb_device/c5soc/msos_winusb_c5soc.h"
+//#include "tru_usb_device/c5soc/msos_winusb_dual_c5soc.h"
 
 // CMSIS includes
 #include "RTE_Components.h"

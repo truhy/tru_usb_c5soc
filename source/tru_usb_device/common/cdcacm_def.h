@@ -120,6 +120,8 @@ Workaround: For bidirectional mode:
   - in high-speed send only a maximum of 512 bytes for each host read
   - in full-speed send only a maximum of 64 bytes for each host read
   - in low-speed bulk mode is not supported
+Solution: Instead of the workaround, send a small amount at a time (e.g. 512
+bytes) and with a suitable delay in between to simulate the selected baudrate.
 ------------------------------------------------------------------------------
 Problem 3 (Device receive): On Linux and Windows, the host does not send a ZLP
 when the transfer is multiple of the MPS (perhaps host never sends ZLP?).

@@ -113,8 +113,8 @@ def main():
         print('IN  EP{0} transfer len: {1} bytes'.format(IE_CHOICE1, rd_len))
         print('Number of runs: {0}'.format(num_runs))
 
-        # Build command message to send
-        cmd = bytes([CMD_1]) + rd_len.to_bytes(4, "little") + bytearray(wr_len - 5)
+        # Build data to send
+        txdata = bytes([CMD_1]) + rd_len.to_bytes(4, "little") + bytearray(wr_len - 5)
 
         # Run test
         print('\nTransfer rate test:')
@@ -132,9 +132,9 @@ def main():
             # Write to device
             time_begin = time.perf_counter()
             if oe is None:
-                dev.ctrl_transfer(0x21, 0x09, 0x0200, 0x0000, cmd);
+                dev.ctrl_transfer(0x21, 0x09, 0x0200, 0x0000, txdata);
             else:
-                dev.write(OE_CHOICE1_CODE, cmd, TIMEOUT)
+                dev.write(OE_CHOICE1_CODE, txdata, TIMEOUT)
             time_end = time.perf_counter()
             elapsed = time_end - time_begin
             if elapsed > 0:
@@ -147,7 +147,7 @@ def main():
             
             # Read from device
             time_begin = time.perf_counter()
-            ret = dev.read(IE_CHOICE1_CODE, rd_len, TIMEOUT)
+            rxdata = dev.read(IE_CHOICE1_CODE, rd_len, TIMEOUT)
             time_end = time.perf_counter()
             elapsed = time_end - time_begin
             if elapsed > 0:
