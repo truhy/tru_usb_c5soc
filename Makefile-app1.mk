@@ -1,5 +1,5 @@
 # This is free script released into the public domain.
-# GNU make file v20251206 created by Truong Hy.
+# GNU make file v20261217 created by Truong Hy.
 #
 # Builds bare-metal source for the Intel Cyclone V SoC.
 # Depending on the options it will output the following application files:
@@ -29,23 +29,15 @@ etu ?= 0
 bin ?= 0
 uimg ?= 0
 
-# These variables are assumed to be set already
-ifndef APP_PROGRAM_NAME1
-$(error APP_PROGRAM_NAME1 environment variable is not set)
-endif
-ifndef APP_HOME_PATH
-$(error APP_HOME_PATH environment variable is not set)
-endif
-ifndef APP_OUT_PATH
-$(error APP_OUT_PATH environment variable is not set)
-endif
-ifndef APP_SRC_PATH1
-$(error APP_SRC_PATH1 environment variable is not set)
-endif
+CROSS_COMPILE ?= arm-none-eabi-
+APP_OUT_PATH ?= build
+APP_SRC_PATH1 ?= source
+APP_PROGRAM_NAME1 ?= helloworld
+APP_SRC_PATH ?= $(APP_SRC_PATH1)
+APP_PROGRAM_NAME ?= $(APP_PROGRAM_NAME1)
 
 # Convert back-slashes
 ifeq ($(OS),Windows_NT)
-APP_HOME_PATH := $(subst \,/,$(APP_HOME_PATH))
 APP_OUT_PATH := $(subst \,/,$(APP_OUT_PATH))
 APP_SRC_PATH1 := $(subst \,/,$(APP_SRC_PATH1))
 endif
@@ -184,7 +176,7 @@ REL_LDFLAGS := $(REL_LDFLAGS) -T$(LINKER_SCRIPT)
 # App settings (Debug)
 # ====================
 
-DBG_PATH := $(APP_OUT_PATH)/Debug
+DBG_PATH := $(APP_OUT_PATH)/debug
 DBG_ELF := $(DBG_PATH)/$(APP_PROGRAM_NAME1).elf
 DBG_CFLAGS_FILE := $(DBG_PATH)/$(APP_PROGRAM_NAME1).cflags.txt
 DBG_ELF_LOAD_FILE := $(DBG_PATH)/$(APP_PROGRAM_NAME1).load.txt
@@ -197,7 +189,7 @@ DBG_OBJS := $(patsubst %.c,$(DBG_PATH)/%.o,$(SRCS))
 # App settings (Release)
 # ======================
 
-REL_PATH := $(APP_OUT_PATH)/Release
+REL_PATH := $(APP_OUT_PATH)/release
 REL_ELF := $(REL_PATH)/$(APP_PROGRAM_NAME1).elf
 REL_CFLAGS_FILE := $(REL_PATH)/$(APP_PROGRAM_NAME1).cflags.txt
 REL_ELF_LOAD_FILE := $(REL_PATH)/$(APP_PROGRAM_NAME1).load.txt
@@ -236,7 +228,6 @@ endif
 # Miscellaneous support tools
 # ===========================
 
-CROSS_COMPILE := arm-none-eabi-
 CC := $(CROSS_COMPILE)gcc
 LD := $(CROSS_COMPILE)g++
 NM := $(CROSS_COMPILE)nm
@@ -290,7 +281,7 @@ clean_1:
 
 # Clean root folder
 clean: clean_1
-	@if [ -d "$(APP_OUT_PATH)" ] && [ -z "$$(ls -A $(APP_OUT_PATH))" ]; then echo rm -df $(APP_OUT_PATH); rm -df $(APP_OUT_PATH); fi
+	@if [ -d "$(APP_OUT_PATH)" ] && [ -z "$$(ls -A $(APP_OUT_PATH))" ]; then echo rm -rf $(APP_OUT_PATH); rm -rf $(APP_OUT_PATH); fi
 
 # ===============================================================
 # Clean temporary files rules (does not remove user target files)

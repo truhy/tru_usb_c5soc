@@ -2,7 +2,7 @@
 
 ## Overview
 
-An example standalone program demonstrating the HPS USB 2.0 controller with various device classes.
+An example C standalone program demonstrating the HPS USB 2.0 controller with various device classes.
 
 ## Build requirements
 
@@ -10,9 +10,9 @@ Minimum to build the C sources:
 - GNU C/C++ cross toolchain for ARM processors supporting Cortex-A9
 - newlib library.  This is usually included with the above toolchain
 
-### Using my script to build
+### Build with make
 
-To build the C sources using the script under Windows, you will need a Windows port of GNU make with some shell facilities, a good solution is xPack's Build Tools.
+To build the C sources using the script under Windows, you will need a Windows port of GNU make with some shell facilities, a good solution is xPack Windows Build Tools.
 Quick steps:
 1. Edit the environment scripts in scripts-env with the correct tool paths.
 2. Connect a USB cable from your computer to the UART-USB and another to USB Blaster II.
@@ -23,9 +23,9 @@ Quick steps:
    runelf debug
 6. Connect a USB cable from DE10-Nano's USB 2.0 OTG socket and plug the other end to your computer, the USB device should enumerate on your computer
 
-### Using "Eclipse IDE for Embedded C/C++ Developers" to build
+### Build with "Eclipse IDE for Embedded C/C++ Developers"
 
-To build the C sources using Eclipse, you can open with the included project file for Eclipse IDE, but you may need to setup other things first as described in my guide.
+To build the C sources using Eclipse, simply "Open Project from File System..." and browse into the source folder.  You will need to setup other things first as described in my guide.
 Quick steps:
 1. Setup Eclipse for "Embedded C/C++ Developers"
 2. Select from menu "File/Open Projects from File System..."
@@ -47,4 +47,4 @@ You can find the guide on my website:
 
 ## License
 
-Mostly at root level contains my original code and is licensed under the terms of the MIT license, but this project makes use of Third-party components (e.g. CMSIS, FreeRTOS, etc) which I try to keep within their own folder, in order that their licensing remain intact and separate from my code.
+This project contains various open source licences.  My original code is mostly at the root level which is licensed under the terms of the MIT license, but this project includes Third-party components (e.g. CMSIS, FreeRTOS, etc) which I try to keep them within their own folder to separate their license.

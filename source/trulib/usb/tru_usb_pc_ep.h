@@ -33,7 +33,7 @@
 extern "C" {
 #endif
 
-#include "tru_config.h"
+#include "tru_config_base.h"
 #include "usb/tru_usb_lxfer.h"
 #include "synopsys/tru_dwc2.h"
 #include <stdint.h>

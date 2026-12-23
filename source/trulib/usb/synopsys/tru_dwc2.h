@@ -77,7 +77,7 @@
 extern "C" {
 #endif
 
-#include "tru_config.h"
+#include "tru_config_base.h"
 
 #include "tru_dwc2_def.h"
 #include "port/tru_dwc2_port.h"

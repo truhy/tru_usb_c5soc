@@ -36,7 +36,7 @@
 extern "C" {
 #endif
 
-#include "tru_config.h"
+#include "tru_config_base.h"
 #include "tru_error.h"
 #include "tru_util.h"
 #include "tru_iom.h"
